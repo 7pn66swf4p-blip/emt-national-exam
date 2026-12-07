@@ -3,108 +3,124 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>救急救命士国家試験対策</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-body {
-  margin: 0;
-  font-family: sans-serif;
-  background: #f3f6fa;
-  color: #243247;
-}
-header {
-  background: #123b63;
-  color: white;
-  padding: 28px 20px;
-}
-header h1 {
-  font-size: 23px;
-  margin: 0 0 10px;
-}
-header p {
-  margin: 0;
-  font-size: 13px;
-}
-main {
-  padding: 20px;
-  max-width: 600px;
-  margin: auto;
-}
-.card {
-  background: white;
-  border-radius: 15px;
-  padding: 20px;
-  margin-bottom: 16px;
-  box-shadow: 0 3px 12px #0000000d;
-}
-.card h2 {
-  font-size: 18px;
-  margin-top: 0;
-}
-.subject {
-  border: 1px solid #e1e8f0;
-  border-radius: 10px;
-  padding: 14px;
-  margin: 10px 0;
-  font-weight: bold;
-}
-button {
-  width: 100%;
-  border: 0;
-  background: #1769aa;
-  color: white;
-  border-radius: 10px;
-  padding: 15px;
-  font-size: 16px;
-  font-weight: bold;
-}
-footer {
-  text-align: center;
-  padding: 25px;
-  color: #718096;
-  font-size: 12px;
-}
+body{font-family:sans-serif;background:#f2f5f9;margin:0;color:#243247}
+header{background:#123b63;color:white;padding:22px}
+main{padding:16px;max-width:650px;margin:auto}
+.card{background:white;padding:18px;border-radius:14px;margin-bottom:15px}
+button{padding:14px;border:0;border-radius:9px;background:#1769aa;color:white;font-size:15px;width:100%;margin:5px 0}
+.option{background:#edf2f7;color:#243247;text-align:left}
+.correct{background:#198754;color:white}
+.wrong{background:#c0392b;color:white}
+.hidden{display:none}
 </style>
 </head>
 <body>
-
 <header>
-  <h1>救急救命士 国家試験対策</h1>
-  <p>毎日の学習で合格を目指そう！</p>
+<h2>救急救命士 国家試験対策</h2>
+<p>合格を目指して毎日学習しよう！</p>
 </header>
-
 <main>
-  <section class="card">
-    <h2>📚 学習メニュー</h2>
-    <p>国家試験対策を始めましょう。</p>
-    <button onclick="alert('問題演習機能は次のステップで作ります！')">
-      問題演習を始める
-    </button>
-  </section>
-
-  <section class="card">
-    <h2>📖 科目一覧</h2>
-    <div class="subject">基礎医学</div>
-    <div class="subject">臨床医学総論</div>
-    <div class="subject">臨床医学各論</div>
-    <div class="subject">救急症候・病態生理</div>
-    <div class="subject">救急救命処置</div>
-    <div class="subject">関係法規・その他</div>
-  </section>
-
-  <section class="card">
-    <h2>🎯 学習目標</h2>
-    <p>全120問収録予定</p>
-    <p>6科目 × 20問</p>
-  </section>
+<section id="home" class="card">
+<h3>📚 学習メニュー</h3>
+<p>科目を選んで問題演習を始めましょう。</p>
+<div id="subjects"></div>
+</section>
+<section id="quiz" class="card hidden">
+<p id="category"></p>
+<p id="number"></p>
+<h3 id="question"></h3>
+<div id="choices"></div>
+<div id="explanation"></div>
+<button id="next" class="hidden" onclick="nextQuestion()">次の問題へ</button>
+<button onclick="home()">トップに戻る</button>
+</section>
+<section id="result" class="card hidden">
+<h2>演習結果</h2>
+<h1 id="score"></h1>
+<button onclick="home()">トップに戻る</button>
+</section>
 </main>
+<script>
+const subjects=[
+"基礎医学",
+"臨床医学総論",
+"臨床医学各論",
+"救急症候・病態生理",
+"救急救命処置",
+"関係法規・その他"
+];
 
-<footer>
-  救急救命士国家試験対策サイト
-</footer>
+const questions=[
+{subject:"基礎医学",q:"成人の正常な安静時呼吸数はどれか。",a:["4〜8回/分","12〜20回/分","25〜35回/分","40〜50回/分","50〜60回/分"],correct:1,ex:"成人の安静時呼吸数は一般に毎分12〜20回が目安である。"},
+{subject:"基礎医学",q:"ガス交換が主に行われる部位はどれか。",a:["気管","主気管支","肺胞","咽頭","胸膜"],correct:2,ex:"肺胞と肺毛細血管の間で酸素と二酸化炭素の交換が行われる。"},
+{subject:"臨床医学総論",q:"循環不全を疑う所見はどれか。",a:["冷汗と末梢冷感","皮膚の温感のみ","尿量増加","食欲増進","発汗なしのみ"],correct:0,ex:"冷汗や末梢冷感は循環不全を疑う重要な所見である。"},
+{subject:"臨床医学総論",q:"反応がない傷病者に対して優先する評価はどれか。",a:["歩行確認","気道・呼吸・循環の評価","飲水","病歴聴取のみ","体温測定のみ"],correct:1,ex:"反応がない場合は気道・呼吸・循環を優先して評価する。"},
+{subject:"臨床医学各論",q:"急性心筋梗塞で典型的な症状はどれか。",a:["胸部圧迫感と冷汗","かゆみ","鼻水","耳鳴り","軽い筋肉痛"],correct:0,ex:"胸部圧迫感や冷汗、悪心などが典型的な症状である。"},
+{subject:"臨床医学各論",q:"脳卒中の評価に用いられるものはどれか。",a:["FAST","PEEP","ROSC","AED","START"],correct:0,ex:"FASTは顔面、上肢、言語、発症時刻を確認する評価法である。"},
+{subject:"救急症候・病態生理",q:"アナフィラキシーで注意すべき症状はどれか。",a:["気道浮腫","近視","便秘","軽い筋肉痛","脱毛"],correct:0,ex:"気道浮腫や循環不全は生命を脅かす危険がある。"},
+{subject:"救急症候・病態生理",q:"重症熱中症を疑う所見はどれか。",a:["意識障害","軽い鼻水","くしゃみ","軽い筋肉痛のみ","空腹感"],correct:0,ex:"意識障害やけいれんなどの中枢神経症状は重症熱中症を疑う。"},
+{subject:"救急救命処置",q:"成人の胸骨圧迫の深さはどれか。",a:["1〜2cm","3cm","5〜6cm","8〜10cm","制限なし"],correct:2,ex:"成人の胸骨圧迫は約5〜6cmが目安である。"},
+{subject:"救急救命処置",q:"AEDがショック不要と判断した場合はどうするか。",a:["胸骨圧迫を再開","電源を切る","搬送を終了","傷病者を立たせる","パッドを剥がす"],correct:0,ex:"ショック不要でも心停止が否定されたわけではない。胸骨圧迫を再開する。"},
+{subject:"関係法規・その他",q:"救急救命士の処置で重要なことはどれか。",a:["独断で実施","法令や処置ごとの実施要件を守る","家族の希望だけで実施","記録不要","資格があれば無制限"],correct:1,ex:"法令、医師の指示、処置ごとの要件等に従う必要がある。"},
+{subject:"関係法規・その他",q:"救急活動記録で重要なことはどれか。",a:["推測を事実として記載","客観的かつ正確に記録","不都合な情報を省略","時刻を概算","記録を省略"],correct:1,ex:"観察所見や処置、経過を客観的かつ正確に記録する。"}
+];
 
+let list=[],index=0,correct=0,answered=false;
+
+function init(){
+ document.getElementById("subjects").innerHTML=subjects.map(s=>`<button onclick="start('${s}')">${s}</button>`).join("");
+}
+function start(s){
+ list=questions.filter(q=>q.subject===s);
+ index=0;correct=0;
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("quiz").classList.remove("hidden");
+ showQuestion();
+}
+function showQuestion(){
+ answered=false;
+ const q=list[index];
+ document.getElementById("category").textContent=q.subject;
+ document.getElementById("number").textContent=(index+1)+" / "+list.length+" 問";
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("explanation").textContent="";
+ document.getElementById("next").classList.add("hidden");
+ document.getElementById("choices").innerHTML=q.a.map((a,i)=>`<button class="option" onclick="answer(${i})">${i+1}. ${a}</button>`).join("");
+}
+function answer(n){
+ if(answered)return;
+ answered=true;
+ const q=list[index];
+ if(n===q.correct)correct++;
+ document.querySelectorAll(".option").forEach((b,i)=>{
+ b.disabled=true;
+ if(i===q.correct)b.classList.add("correct");
+ else if(i===n)b.classList.add("wrong");
+ });
+ document.getElementById("explanation").innerHTML=(n===q.correct?"⭕ 正解！":"❌ 不正解")+
+ "<br>正解："+q.a[q.correct]+"<br>"+q.ex;
+ document.getElementById("next").classList.remove("hidden");
+}
+function nextQuestion(){
+ index++;
+ if(index<list.length)showQuestion();
+ else{
+ document.getElementById("quiz").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("score").textContent=correct+" / "+list.length+" 問正解";
+ }
+}
+function home(){
+ document.getElementById("home").classList.remove("hidden");
+ document.getElementById("quiz").classList.add("hidden");
+ document.getElementById("result").classList.add("hidden");
+}
+init();
+</script>
 </body>
 </html>
+
